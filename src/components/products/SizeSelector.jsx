@@ -3,9 +3,9 @@ import { X, Check } from 'lucide-react'
 import { UK_SIZES } from '../../data/catalogueOptions.js'
 import { formatPrice, isSizeAvailable } from '../../utils/products.js'
 
-export default function SizeSelector({ product, onClose, onSizeSelect }) {
+export default function SizeSelector({ product, onClose, onSizeSelect, onConfirm, confirmLabel = 'Save size', initialSize = null, error = '' }) {
   const dialog = useRef(null)
-  const [selectedSize, setSelectedSize] = useState(null)
+  const [selectedSize, setSelectedSize] = useState(initialSize)
 
   useEffect(() => {
     const element = dialog.current
@@ -16,7 +16,8 @@ export default function SizeSelector({ product, onClose, onSizeSelect }) {
     return () => {
       element.close()
       document.body.style.overflow = previousOverflow
-      previouslyFocused?.focus()
+      if (previouslyFocused?.isConnected) previouslyFocused.focus()
+      else document.getElementById('main-content')?.focus()
     }
   }, [])
 
@@ -43,8 +44,8 @@ export default function SizeSelector({ product, onClose, onSizeSelect }) {
           </fieldset>
           <p className="size-help" id="size-help">Crossed-out sizes are currently unavailable.</p>
           <p className="selection-status" role="status">{selectedSize ? <><Check size={17} aria-hidden="true" /> UK {selectedSize} selected</> : 'Choose a size to check your fit.'}</p>
-          <p className="size-help">Bag purchases are not available yet.</p>
-          <button className="button button-dark" onClick={onClose}>Continue exploring</button>
+          {error && <p className="cart-error" role="alert">{error}</p>}
+          {onConfirm ? <button className="button button-dark" disabled={!isSizeAvailable(product, selectedSize)} onClick={() => onConfirm(selectedSize)}>{confirmLabel}</button> : <button className="button button-dark" onClick={onClose}>Continue exploring</button>}
         </div>
       </div>
     </dialog>
