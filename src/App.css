@@ -140,7 +140,11 @@ legend span { font-weight: 400; color: var(--muted); margin-left: 12px; font-siz
 }
 
 /* Shopping bag — shared palette, typography and controls. */
-.cart-notice { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 10px var(--space-page); border-bottom: 1px solid var(--concrete); background: #e9e6de; font-size: 14px; }
+.cart-announcement { padding-inline: var(--space-page); }
+.cart-notice { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; max-width: 520px; margin: 12px 0 0 auto; padding: 8px 12px; border: 1px solid var(--carbon); background: #e9e6de; font-size: 13px; opacity: 1; transition: opacity 200ms ease; }
+.cart-notice > span { min-width: 0; overflow-wrap: anywhere; }
+.cart-notice .text-button { flex-shrink: 0; min-height: 44px; }
+.cart-notice-fading { opacity: 0; }
 .cart-error { padding: 12px; border-left: 3px solid var(--burnt-orange); background: #eee5db; font-size: 14px; margin-block: 16px; }
 .button:disabled { opacity: .45; cursor: not-allowed; }
 .bag-count { min-width: 19px; width: auto; padding-inline: 4px; }
@@ -200,7 +204,6 @@ legend span { font-weight: 400; color: var(--muted); margin-left: 12px; font-siz
   .bag-checkout .button { min-height: 48px; }
   .bag-layout :focus-visible { scroll-margin-block: 24px 180px; }
 }
-.cart-notice { position: fixed; z-index: 8; top: 16px; right: 16px; max-width: min(520px, calc(100% - 32px)); border: 1px solid var(--carbon); padding: 12px 18px; }
 
 /* Coupon discovery uses the same quiet borders and warm palette as the bag. */
 .coupons-page { max-width: 1120px; margin-inline: auto; }
