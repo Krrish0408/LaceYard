@@ -1,88 +1,174 @@
-# React + Vite
+# LACEYARD.
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A sneaker storefront built for the Quickeee Software Development Intern assignment.
+Twelve fictional sneakers, five connected screens, and a complete local shopping
+flow. **Every payment and order is simulated. No money is collected, no payment app
+opens, and no delivery is made. Use fictional information only.**
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Use Node.js 22.12+ (or 20.19+); verified with Node 24.18.0. From this directory:
 
-## React Compiler
+```sh
+npm ci
+npm run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+No API keys, environment variables, accounts or backend are required.
 
-## Expanding the ESLint configuration
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the local Vite development server |
+| `npm test` | Run the complete Vitest suite once |
+| `npm run test:watch` | Watch tests during development |
+| `npm run lint` | Check JavaScript/JSX with ESLint |
+| `npm run build` | Create the production site in `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `git diff --check` | Check patch whitespace |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Features and five-screen flow
 
-## Phase 6 — checkout and mock payment
+1. **Catalogue `/`** — live search, price/discount sorting, category and available-size filters, size dialog, stock-aware add-to-bag, loading and empty states.
+2. **Bag `/bag`** — quantity controls, variant changes, removal, shared price breakdown, delivery progress and coupon removal.
+3. **Coupons `/coupons`** — five offers grouped by eligibility, manual entry, best-offer recommendation and clear rejection reasons. Applying an offer returns to the bag.
+4. **Checkout `/checkout`** — fictional saved/new addresses, four simulated payment methods, exact payable amount, validation, processing and duplicate-click protection.
+5. **Confirmation `/order-success`** — immutable order details, simulated payment status, delivery estimate and Continue Shopping, which clears the bag, coupon and pending order.
 
-Checkout reuses the bag's `calculateBagTotals` and `OrderSummary`. Addresses stay
-in component memory and reset when checkout unmounts. The saved address and the
-Fill fictional details action contain fictional information; no real personal
-information is needed. Required address fields, 10-digit Indian mobile format,
-six-digit PIN and Home/Work type are validated inline.
+## Stack and engineering decisions
 
-Payment options:
+- **React + JavaScript:** small functional components and hooks keep the flow understandable without additional abstraction.
+- **React Router:** five client routes and a shared header/footer; URL search parameters make catalogue search linkable.
+- **Context + useReducer:** one source of truth for bag items, stock checks and coupon transitions. No extra state library is needed for this scope.
+- **Vite:** development tooling and a static production build.
+- **Custom CSS + Lucide React:** consistent typography, borders and accessible icons without a UI framework.
+- **Vitest + React server rendering:** pure business-rule tests and component markup checks without adding a DOM-test dependency. These do not replace browser interaction tests.
 
-- **UPI:** Google Pay, PhonePe, Paytm, or a manual demo ID such as `demo@upi`.
-- **Card:** only these fictional, deliberately non-Luhn simulator fixtures work:
-  Visa `4000 0000 0000 0000`, Mastercard `5500 0000 0000 0000`, and RuPay
-  `6500 0000 0000 0000`. These are not gateway test cards or real payment cards.
-  Each Fill demo button supplies a future expiry, CVV `123`, and `Demo Shopper`.
-  Validation requires 16 digits, an allowlisted number, a current/future MM/YY
-  expiry, three-digit CVV, and a nonblank fictional cardholder name.
-- **Net banking:** select a bank from `src/data/banks.js`; no redirect occurs.
-- **COD:** available only when final payable is strictly below ₹5,000. Its action
-  says “Place order” and the resulting status is `due_on_delivery`.
+```text
+src/
+  components/  bag, checkout, coupons, layout, products, ui
+  context/     cart provider, reducer and storage
+  data/        products, stock, coupons and demo banks
+  hooks/       useCart
+  pages/       the five route screens
+  utils/       discovery, pricing, payment validation, orders and storage
+  App.css      component/responsive styles
+  index.css    brand tokens and base accessibility styles
+public/images/ local catalogue artwork, banner and provenance notes
+docs/QA_AUDIT.md  requirement checklist and remaining manual checks
+vercel.json      static build and SPA fallback configuration
+```
 
-Payment fields are held only in React memory: they are never logged, sent over
-network, or written to browser storage/history. Switching payment methods clears
-previous fields. Only safe method/provider/network/bank metadata enters an order.
-The simulator uses a 1.2-second timer with a synchronous duplicate-submission lock.
-Unmount cancels the timer. At submission and completion, checkout validates stock,
-address, payment, coupon and pricing, rejecting changes during processing.
+Tests are colocated with the related code.
 
-On completion, `navigate('/order-success', { state: { order } })` hands off a
-snapshot at `location.state.order`: unique UUID-based `id`, ISO `createdAt` and
-`estimatedDeliveryAt` (five calendar days later), copied item details and variants,
-fictional `address`, shared `pricing`, `appliedCoupon`, `finalPayable`, safe
-`payment` metadata, and `paymentStatus` (`simulated_paid` or `due_on_delivery`).
-The bag remains intact. Phase 7 will consume this state and handle bag clearing;
-its final success UI and receipt are intentionally not implemented here.
+## State and persistence
 
-Verification: `npx vitest run`, `npm run lint`, and `npm run build`.
-Browser interaction and responsive visual checks require an available browser;
-none was exposed by the computer-use tool during this implementation.
+Bag variants and quantities plus the coupon code live under `laceyard-cart-v1` in
+localStorage. Restoration drops invalid products/sizes, clamps stock and rechecks
+coupon eligibility. Storage exceptions never block an in-memory shopping session.
 
-## Phase 7 — order confirmation and completion
+Checkout holds addresses and payment fields in component memory. It validates on
+submission and again after a 1.2-second mock delay; leaving checkout cancels the
+timer. A synchronous lock prevents rapid duplicate submissions.
 
-`/order-success` now displays the completed snapshot, including purchased pairs,
-UK sizes, quantities, unit prices, full pricing breakdown, coupon, order ID,
-order time (IST), estimated delivery date, payment method and status. Prepaid
-orders explicitly say the payment is simulated; COD shows payment due on delivery.
-No confirmation values are read from the mutable shopping bag.
+The completed order is sanitized before router handoff and stored under
+`laceyard-pending-order-v1` in sessionStorage. Only purchased item data, pricing,
+dates, ID and allowlisted payment metadata survive. Address, mobile, card number,
+expiry, CVV, cardholder name and manual UPI ID are excluded. Invalid schemas,
+inconsistent snapshots and orders older than seven days are rejected. Storage
+failure falls back to memory and warns that refresh recovery may be unavailable.
 
-Checkout saves a pending order before navigating. `orderStorage.js` stores a
-versioned allowlisted snapshot under `laceyard-pending-order-v1` in sessionStorage.
-Restoration checks identity, dates, item fields, price consistency, payment enums
-and COD status. Unknown schema versions, malformed data and snapshots older than
-seven days are ignored. Stored data excludes address, phone, card credentials and
-manual UPI IDs. The module returns independent copies and falls back to memory if
-storage throws; the confirmation explains that refresh recovery may then be lost.
-This is a frontend demo, not a trusted payment record or server-side verification.
+A pending order blocks repeat checkout until Continue Shopping clears it. The
+confirmation uses its snapshot, independent of later bag changes. There is no
+server, stock reservation, real fulfilment or cross-tab transaction guarantee.
 
-While an order is pending, checkout redirects to its confirmation instead of
-allowing a second payment. Router state is consumed and replaced to avoid reviving
-completed orders through browser history. Continue Shopping clears the pending
-snapshot, dispatches the existing cart CLEAR action (items and coupon), updates the
-header through Context, and replaces the route with `/#catalogue`. Direct access
-without a valid snapshot shows “No order found” and leaves the bag untouched.
+## Pricing and offers
 
-The checkmark uses a 320ms CSS animation with reduced-motion support. The mobile
-confirmation reserves space for the existing fixed footer.
+All screens use `calculateBagTotals`; values use Indian rupee formatting.
 
-Phase 7 verification: **143 tests passed** (all 124 prior tests plus 19 new tests),
-ESLint passed, production build passed, and `git diff --check` passed. Browser
-journey and visual responsive verification could not run: computer-use reported
-no available browsers. No receipt, deployment or GitHub push was added.
+- Subtotal is selling price × quantity, before coupon discounts.
+- Product discount is total MRP minus subtotal.
+- Delivery is free above ₹999 (from ₹1,000); otherwise ₹49. An empty bag costs ₹0.
+- Delivery eligibility uses the pre-coupon subtotal. Final payable is subtotal minus coupon discount plus delivery.
+- Only one coupon applies. Percentage savings are rounded to the nearest rupee and capped. Stock/bag edits, restoration, focus and periodic checks revalidate eligibility.
+- COD requires a final payable amount strictly below ₹5,000.
+
+| Code | Discount | Minimum subtotal |
+| --- | --- | --- |
+| WELCOME200 | ₹200 | ₹999 |
+| STYLE15 | 15%, maximum ₹300 | ₹799 |
+| FLASH10 | 10%, maximum ₹200 | ₹499 |
+| KICKS500 | ₹500 | ₹2,999 |
+| PREMIUM20 | 20%, maximum ₹1,000 | ₹4,999 |
+
+Offers expire at the end of 31 March 2027 in IST. The best offer maximizes current
+savings; catalogue order breaks ties. Expired offers remain visible as unavailable.
+
+## Demo payment instructions
+
+Select the saved fictional address or use **Fill fictional details** when adding
+an address. Never enter real personal or financial details.
+
+| Method | Demo inputs |
+| --- | --- |
+| UPI | Select Google Pay, PhonePe or Paytm; alternatively enter `demo@upi` |
+| Visa | `4000 0000 0000 0000` |
+| Mastercard | `5500 0000 0000 0000` |
+| RuPay | `6500 0000 0000 0000` |
+| Card fields | Current/future `MM/YY`, three-digit demo CVV `123`, name `Demo Shopper` |
+| Net banking | Choose a popular bank or an entry from the full predefined demo list |
+| COD | Use a bag with final payable below ₹5,000; select **Place order** |
+
+Card numbers above are deliberately fictional, non-Luhn local simulator fixtures,
+not published gateway test cards. Only those three numbers are accepted. The
+**Fill … demo** buttons supply all fields with a future expiry automatically.
+Prepaid confirmation says **Mock Payment Successful**; COD says **Payment Due on
+Delivery**. Inputs are never transmitted or logged.
+
+## Design direction and trade-offs
+
+The storefront uses warm bone backgrounds, carbon typography, burnt-orange actions,
+straight borders and generous spacing. Large editorial headlines and consistent
+side-profile sneaker artwork give it a distinct retail identity. Checkout keeps
+the same controls and quiet borders, with a fixed mobile action above the footer.
+Motion is limited to short transitions and a 320ms success checkmark; reduced-motion
+preferences are respected.
+
+The local catalogue makes evaluation deterministic and avoids network failures.
+Native dialog and form controls reduce custom interaction code. Pending orders
+are tab-scoped, not an order-history system. Generated imagery supports a coherent
+fictional brand but differs from the free-photo/mock-API sources suggested by the
+assignment; reviewer acceptance of that choice remains unverified.
+
+See [asset documentation](public/images/ASSETS.md) for recorded provenance, prompts
+and dimensions. The images are not photographs of products available for purchase.
+
+## QA and limitations
+
+Phase 8: **151 tests pass**, ESLint passes, production build succeeds, and
+`git diff --check` passes. All 143 pre-audit test cases remain, with one flaky
+substring assertion corrected. The [audit checklist](docs/QA_AUDIT.md) records
+source evidence and outstanding work.
+
+No browser was exposed by the computer-use tool. The full interactive journey,
+keyboard/screen-reader behavior, and layouts at 360, 390, 768, 1024 and 1440px
+remain **unverified**. Source review and static markup tests are not visual proof.
+If browser storage is disabled, refresh persistence cannot be guaranteed. There
+are no receipts, wishlist, saved cards, payment-failure simulator or backend.
+
+With more time: browser-driven journey tests, real-device keyboard and accessibility
+review, responsive image variants, and submission screenshots/video. These take
+priority over new shopping features.
+
+## Vercel readiness (not deployed)
+
+Use this `laceyard` directory as the Vercel project root; choose Vite, build with
+`npm run build`, and publish `dist`. No environment variables are needed.
+`vercel.json` includes the SPA fallback from the
+[Vercel Vite documentation](https://vercel.com/docs/frameworks/frontend/vite), so
+internal routes resolve to `index.html`. Hosting behavior still needs verification
+on an authorized preview deployment.
+
+Before submission: verify direct refreshes on all five routes and asset delivery,
+record the 1–2 minute journey video, capture all five screens on mobile and desktop,
+and supply the public repository and live URL. No deployment or GitHub push was
+performed during this audit.

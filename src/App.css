@@ -321,3 +321,18 @@ legend span { font-weight: 400; color: var(--muted); margin-left: 12px; font-siz
   .confirmation-action .button { width: 100%; }
   .success-layout .page-content { padding-bottom: calc(var(--bag-footer-height) + 32px); }
 }
+
+/* Keep the assignment credit visible on every route, with reserved scroll space. */
+.site-layout { --bag-footer-height: calc(60px + env(safe-area-inset-bottom, 0px)); padding-bottom: var(--bag-footer-height); }
+.site-footer { position: fixed; z-index: 5; bottom: 0; left: 0; width: 100%; height: var(--bag-footer-height); padding: 16px 0 calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--bone); display: flex; align-items: center; }
+:focus-visible { scroll-margin-block: 24px 100px; }
+.address-option > span { min-width: 0; overflow-wrap: anywhere; }
+.checkout-items li > span { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 767px) {
+  .bag-layout .page-content { padding-bottom: 112px; }
+  .success-layout .page-content { padding-bottom: 32px; }
+}
+@media (min-width: 768px) and (max-width: 1000px) {
+  .checkout-fields { grid-template-columns: minmax(0, 1fr); }
+  .catalogue-toolbar { flex-wrap: wrap; }
+}

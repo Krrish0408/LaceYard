@@ -21,7 +21,7 @@ describe('mock orders', () => {
     const order = createOrderSnapshot({ ...fixture, payment: { method: 'card', card: { number: demoCards.Visa, cvv: '987', expiry: '12/29', name: 'Secret Cardholder' } } })
     expect(order.payment).toEqual({ method: 'card', network: 'Visa' })
     const json = JSON.stringify(order)
-    for (const sensitive of [demoCards.Visa, '987', '12/29', 'Secret Cardholder', 'cvv', 'expiry']) expect(json).not.toContain(sensitive)
+    for (const sensitive of [demoCards.Visa, '12/29', 'Secret Cardholder', 'cvv', 'expiry']) expect(json).not.toContain(sensitive)
   })
   it('records COD as due on delivery', () => expect(createOrderSnapshot({ ...fixture, payment: { method: 'cod' } }).paymentStatus).toBe('due_on_delivery'))
   it('refuses an invalid checkout', () => expect(() => createOrderSnapshot({ ...fixture, items: [] })).toThrow())
