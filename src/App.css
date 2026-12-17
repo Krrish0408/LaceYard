@@ -284,3 +284,40 @@ legend span { font-weight: 400; color: var(--muted); margin-left: 12px; font-siz
   .checkout-action small { font-size: 11px; }
   .checkout-action .button { flex: 1; min-width: 0; padding-inline: 12px; min-height: 48px; }
 }
+
+/* Phase 7: immutable demo order confirmation. */
+.order-success { max-width: 1080px; margin-inline: auto; }
+.success-intro { text-align: center; max-width: 640px; margin: 0 auto 32px; }
+.success-check { display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; background: var(--burnt-orange); border: 1px solid var(--carbon); border-radius: 50%; margin-bottom: 24px; animation: success-in 320ms ease-out both; }
+.success-intro .eyebrow { margin-bottom: 12px; }
+.page-content .success-intro h1 { font-size: clamp(42px, 7vw, 76px); letter-spacing: -2px; line-height: 1; }
+.success-intro h1 span { color: var(--burnt-orange); }
+.success-intro h2 { font-size: 22px; margin-bottom: 12px; }
+.success-intro > p:last-child { color: var(--muted); font-size: 14px; }
+.confirmation-details { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--carbon); margin: 0 0 32px; }
+.confirmation-details > div { padding: 20px; min-width: 0; }
+.confirmation-details dt { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+.confirmation-details dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.confirmation-amount dd { font-size: 24px; font-weight: 700; }
+.confirmation-columns { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.confirmation-columns h2 { font-size: 24px; letter-spacing: -.7px; }
+.confirmation-products ul { padding: 0; list-style: none; margin: 12px 0; }
+.confirmation-products li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 20px; border-bottom: 1px solid var(--concrete); padding-block: 20px; }
+.confirmation-products img { width: 110px; aspect-ratio: 4 / 3; object-fit: cover; }
+.confirmation-products h3 { font-size: 20px; overflow-wrap: anywhere; }
+.confirmation-products p { font-size: 13px; color: var(--muted); margin-block: 6px; }
+.confirmation-products del { margin-left: 8px; }
+.confirmation-pricing { border: 1px solid var(--carbon); padding: 24px; }
+.confirmation-coupon { display: block; font-family: ui-monospace, monospace; margin-top: 4px; }
+.confirmation-action { text-align: center; margin-top: 36px; }
+.confirmation-action p { font-size: 12px; color: var(--muted); margin-top: 12px; }
+@keyframes success-in { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .success-check { animation: none; } }
+@media (max-width: 767px) {
+  .confirmation-details { grid-template-columns: minmax(0, 1fr); }
+  .confirmation-details > div { padding: 14px 18px; }
+  .confirmation-columns { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .confirmation-pricing { padding: 18px; }
+  .confirmation-action .button { width: 100%; }
+  .success-layout .page-content { padding-bottom: calc(var(--bag-footer-height) + 32px); }
+}

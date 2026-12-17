@@ -12,7 +12,7 @@ export default function Layout() {
     else window.scrollTo(0, 0)
   }, [pathname, hash])
   return (
-    <div className={`site-layout${['/bag', '/checkout'].includes(pathname) ? ' bag-layout' : ''}`}>
+    <div className={`site-layout${['/bag', '/checkout', '/order-success'].includes(pathname) ? ` bag-layout${pathname === '/order-success' ? ' success-layout' : ''}` : ''}`}>
       <a className="skip-link" href="#main-content">Skip to content</a>
       <Header />
       <div className="cart-announcement" role="status" aria-live="polite">

@@ -54,3 +54,35 @@ its final success UI and receipt are intentionally not implemented here.
 Verification: `npx vitest run`, `npm run lint`, and `npm run build`.
 Browser interaction and responsive visual checks require an available browser;
 none was exposed by the computer-use tool during this implementation.
+
+## Phase 7 — order confirmation and completion
+
+`/order-success` now displays the completed snapshot, including purchased pairs,
+UK sizes, quantities, unit prices, full pricing breakdown, coupon, order ID,
+order time (IST), estimated delivery date, payment method and status. Prepaid
+orders explicitly say the payment is simulated; COD shows payment due on delivery.
+No confirmation values are read from the mutable shopping bag.
+
+Checkout saves a pending order before navigating. `orderStorage.js` stores a
+versioned allowlisted snapshot under `laceyard-pending-order-v1` in sessionStorage.
+Restoration checks identity, dates, item fields, price consistency, payment enums
+and COD status. Unknown schema versions, malformed data and snapshots older than
+seven days are ignored. Stored data excludes address, phone, card credentials and
+manual UPI IDs. The module returns independent copies and falls back to memory if
+storage throws; the confirmation explains that refresh recovery may then be lost.
+This is a frontend demo, not a trusted payment record or server-side verification.
+
+While an order is pending, checkout redirects to its confirmation instead of
+allowing a second payment. Router state is consumed and replaced to avoid reviving
+completed orders through browser history. Continue Shopping clears the pending
+snapshot, dispatches the existing cart CLEAR action (items and coupon), updates the
+header through Context, and replaces the route with `/#catalogue`. Direct access
+without a valid snapshot shows “No order found” and leaves the bag untouched.
+
+The checkmark uses a 320ms CSS animation with reduced-motion support. The mobile
+confirmation reserves space for the existing fixed footer.
+
+Phase 7 verification: **143 tests passed** (all 124 prior tests plus 19 new tests),
+ESLint passed, production build passed, and `git diff --check` passed. Browser
+journey and visual responsive verification could not run: computer-use reported
+no available browsers. No receipt, deployment or GitHub push was added.
