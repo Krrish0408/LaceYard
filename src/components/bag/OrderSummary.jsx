@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { ArrowRight, Ticket, Truck } from 'lucide-react'
 import { formatPrice } from '../../utils/products.js'
 
-export default function OrderSummary({ totals, appliedCouponCode, onRemoveCoupon }) {
+export default function OrderSummary({ totals, appliedCouponCode, onRemoveCoupon, children }) {
   return (
     <aside className="order-summary" aria-labelledby="summary-heading">
       <h2 id="summary-heading">Order summary</h2>
@@ -21,7 +21,7 @@ export default function OrderSummary({ totals, appliedCouponCode, onRemoveCoupon
       <p className="savings">You save {formatPrice(totals.savings)} on your pairs.</p>
       {appliedCouponCode && <div className="applied-coupon"><div><span className="eyebrow">APPLIED COUPON</span><strong>{appliedCouponCode}</strong></div><button className="text-button" onClick={onRemoveCoupon}>Remove coupon</button></div>}
       <Link className="coupon-link" to="/coupons"><Ticket size={19} aria-hidden="true" /><span>View coupons</span><ArrowRight size={18} aria-hidden="true" /></Link>
-      <div className="bag-checkout"><Link className="button button-primary" to="/checkout">Checkout · {formatPrice(totals.payable)}<ArrowRight size={18} aria-hidden="true" /></Link></div>
+      {children || <div className="bag-checkout"><Link className="button button-primary" to="/checkout">Checkout · {formatPrice(totals.payable)}<ArrowRight size={18} aria-hidden="true" /></Link></div>}
     </aside>
   )
 }

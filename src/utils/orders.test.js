@@ -1,0 +1,50 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createOrderSnapshot, createPaymentProcessor } from './orders.js'
+import { demoAddress, demoCards } from './paymentValidation.js'
+const fixture = { items: [{ productId: 'yard-classic', size: 5, quantity: 1 }], address: demoAddress, payment: { method: 'upi', upiMode: 'manual', upiId: 'private-demo@upi' } }
+afterEach(() => vi.useRealTimers())
+describe('mock orders', () => {
+  it('copies purchased variants, pricing, dates and safe payment metadata', () => {
+    const order = createOrderSnapshot(fixture, Date.parse('2026-12-17T12:00:00Z'))
+    expect(order.items[0]).toMatchObject({ productId: 'yard-classic', size: 5, quantity: 1, price: 799 })
+    expect(order.finalPayable).toBe(848)
+    expect(order.pricing.payable).toBe(order.finalPayable)
+    expect(order.estimatedDeliveryAt).toBe('2026-12-22T12:00:00.000Z')
+    expect(order.paymentStatus).toBe('simulated_paid')
+    expect(JSON.stringify(order)).not.toContain('private-demo@upi')
+    expect(createOrderSnapshot(fixture).id).not.toBe(order.id)
+    expect(order.items).not.toBe(fixture.items)
+    expect(order.address).not.toBe(fixture.address)
+    expect(fixture.items).toHaveLength(1)
+  })
+  it('never copies card credentials or unrecognised fields into orders', () => {
+    const order = createOrderSnapshot({ ...fixture, payment: { method: 'card', card: { number: demoCards.Visa, cvv: '987', expiry: '12/29', name: 'Secret Cardholder' } } })
+    expect(order.payment).toEqual({ method: 'card', network: 'Visa' })
+    const json = JSON.stringify(order)
+    for (const sensitive of [demoCards.Visa, '987', '12/29', 'Secret Cardholder', 'cvv', 'expiry']) expect(json).not.toContain(sensitive)
+  })
+  it('records COD as due on delivery', () => expect(createOrderSnapshot({ ...fixture, payment: { method: 'cod' } }).paymentStatus).toBe('due_on_delivery'))
+  it('refuses an invalid checkout', () => expect(() => createOrderSnapshot({ ...fixture, items: [] })).toThrow())
+  it('locks immediately and calls completion once', () => {
+    vi.useFakeTimers()
+    const processor = createPaymentProcessor()
+    const done = vi.fn()
+    expect(processor.start(done)).toBe(true)
+    expect(processor.start(done)).toBe(false)
+    vi.runAllTimers()
+    expect(done).toHaveBeenCalledTimes(1)
+    expect(processor.start(done)).toBe(false)
+  })
+  it('cancels pending work on cleanup and permits a fresh attempt', () => {
+    vi.useFakeTimers()
+    const processor = createPaymentProcessor()
+    const done = vi.fn()
+    processor.start(done)
+    processor.cancel()
+    vi.runAllTimers()
+    expect(done).not.toHaveBeenCalled()
+    expect(processor.start(done)).toBe(true)
+    vi.runAllTimers()
+    expect(done).toHaveBeenCalledTimes(1)
+  })
+})
