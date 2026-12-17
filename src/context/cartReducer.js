@@ -1,19 +1,43 @@
+import { calculateBagTotals } from '../utils/pricing.js'
+import { findCoupon, normalizeCouponCode, validateCoupon } from '../utils/coupons.js'
 import products from '../data/products.js'
 
-export const initialCartState = { items: [], feedback: null, revision: 0 }
+export const initialCartState = { items: [], feedback: null, revision: 0, appliedCouponCode: null }
 export const findProduct = (id) => products.find((product) => product.id === id)
 export const sameVariant = (item, productId, size) => item.productId === productId && item.size === size
 export const stockFor = (product, size) => Number.isInteger(size) ? (product?.stock[size] ?? 0) : 0
 
 export function cartReducer(state, action) {
+  const now = action.now ?? Date.now()
   const { productId, size } = action
   const product = findProduct(productId)
   const item = state.items.find((entry) => sameVariant(entry, productId, size))
   const fail = (message) => ({ ...state, feedback: { success: false, action: action.type, message } })
   // A successful update advances the revision so open variant dialogs close only after success.
-  const done = (items, message) => ({ items, revision: (state.revision ?? 0) + 1, feedback: { success: true, action: action.type, message } })
+  const done = (items, message, code = state.appliedCouponCode ?? null) => {
+    const subtotal = calculateBagTotals(items).subtotal
+    const validation = code ? validateCoupon(findCoupon(code), subtotal, now) : null
+    if (validation && !validation.eligible) {
+      message += ` ${code} was removed: ${validation.reason}`
+      code = null
+    }
+    return { items, appliedCouponCode: code, revision: (state.revision ?? 0) + 1, feedback: { success: true, action: action.type, message } }
+  }
 
   switch (action.type) {
+    case 'APPLY_COUPON': {
+      const code = normalizeCouponCode(action.code)
+      if (!code) return fail('Enter a coupon code first.')
+      const validation = validateCoupon(findCoupon(code), calculateBagTotals(state.items).subtotal, now)
+      if (!validation.eligible) return fail(validation.reason)
+      if (code === state.appliedCouponCode) return fail(`${code} is already applied to your bag.`)
+      return done(state.items, `${code} applied to your bag.`, code)
+    }
+    case 'REMOVE_COUPON': return done(state.items, 'Coupon removed from your bag.', null)
+    case 'REVALIDATE_COUPON': {
+      if (!state.appliedCouponCode || validateCoupon(findCoupon(state.appliedCouponCode), calculateBagTotals(state.items).subtotal, now).eligible) return state
+      return done(state.items, 'Your offers have been updated.')
+    }
     case 'CLEAR_FEEDBACK': return { ...state, feedback: null }
     case 'CLEAR': return done([], 'Your bag has been cleared.')
     case 'ADD':

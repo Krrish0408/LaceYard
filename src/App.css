@@ -201,3 +201,42 @@ legend span { font-weight: 400; color: var(--muted); margin-left: 12px; font-siz
   .bag-layout :focus-visible { scroll-margin-block: 24px 180px; }
 }
 .cart-notice { position: fixed; z-index: 8; top: 16px; right: 16px; max-width: min(520px, calc(100% - 32px)); border: 1px solid var(--carbon); padding: 12px 18px; }
+
+/* Coupon discovery uses the same quiet borders and warm palette as the bag. */
+.coupons-page { max-width: 1120px; margin-inline: auto; }
+.coupons-intro { color: var(--muted); margin-bottom: 32px; }
+.coupon-entry { display: grid; grid-template-columns: 1fr 1.3fr; gap: 32px; padding: 28px; border: 1px solid var(--carbon); margin-bottom: 24px; }
+.coupon-entry h2 { font-size: 24px; letter-spacing: -.7px; margin: 8px 0; }
+.coupon-entry p { font-size: 14px; }
+.coupon-entry label { display: block; font-size: 13px; margin-bottom: 8px; }
+.coupon-input-row { display: flex; gap: 10px; }
+.coupon-input-row input { min-width: 0; width: 100%; border: 1px solid var(--carbon); background: transparent; padding: 12px; font-size: 16px; }
+.current-offer { padding: 16px; background: #e9e6de; font-size: 14px; }
+.offers-heading { display: flex; align-items: baseline; gap: 16px; margin: 36px 0 20px; }
+.offers-heading h2 { font-size: 25px; letter-spacing: -.7px; }
+.offers-heading > span { color: var(--muted); font-size: 13px; }
+.coupon-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.coupon-card { border: 1px solid #aaa79f; border-left: 4px solid var(--carbon); padding: 24px; display: flex; flex-direction: column; }
+.best-coupon { border-left-color: var(--burnt-orange); }
+.coupon-card-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 20px; }
+.coupon-code { font-family: ui-monospace, monospace; font-size: 18px; font-weight: 700; letter-spacing: 1px; }
+.offer-badge { display: inline-flex; align-items: center; gap: 4px; background: var(--concrete); padding: 4px 7px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+.best-coupon .offer-badge { background: var(--burnt-orange); }
+.coupon-card h3 { font-size: 21px; letter-spacing: -.5px; margin-bottom: 6px; }
+.coupon-card > p { font-size: 14px; }
+.coupon-card .coupon-terms { color: var(--muted); font-size: 12px; line-height: 1.8; margin: 16px 0 24px; }
+.coupon-card-bottom { border-top: 1px dashed #aaa79f; padding-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: auto; }
+.coupon-card-bottom p { font-size: 13px; }
+.coupon-card-bottom .button { font-size: 13px; padding-inline: 18px; }
+.unavailable-coupon { border-left-color: var(--concrete); }
+.no-offers { padding-block: 16px; color: var(--muted); font-size: 14px; }
+.applied-coupon { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px; padding: 14px; border: 1px dashed var(--carbon); }
+.applied-coupon strong { display: block; font-family: ui-monospace, monospace; font-size: 14px; }
+@media (max-width: 767px) {
+  .coupon-entry, .coupon-grid { grid-template-columns: minmax(0, 1fr); }
+  .coupon-entry { padding: 20px; gap: 20px; }
+  .coupon-card { padding: 20px; }
+  .coupon-input-row { gap: 8px; }
+  .coupon-input-row .button { padding-inline: 18px; }
+  .offers-heading h2 { font-size: 23px; }
+}

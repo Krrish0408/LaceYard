@@ -9,10 +9,10 @@ import OrderSummary from '../components/bag/OrderSummary.jsx'
 import SizeSelector from '../components/products/SizeSelector.jsx'
 
 export default function Bag() {
-  const { items, itemCount, feedback, dispatch, revision } = useCart()
+  const { items, itemCount, feedback, dispatch, revision, appliedCouponCode } = useCart()
   const [selectionRevision, setSelectionRevision] = useState(0)
   const [editingItem, setEditingItem] = useState(null)
-  const totals = calculateBagTotals(items)
+  const totals = calculateBagTotals(items, undefined, appliedCouponCode)
   const changingSize = editingItem && selectionRevision === revision
 
   function changeSize(item) {
@@ -31,7 +31,7 @@ export default function Bag() {
           {feedback?.success === false && !changingSize && <p className="cart-error" role="alert">{feedback.message}</p>}
           {items.map((item) => <BagItem key={`${item.productId}-${item.size}`} item={item} product={findProduct(item.productId)} onChangeSize={changeSize} />)}
         </div>
-        <OrderSummary totals={totals} />
+        <OrderSummary totals={totals} appliedCouponCode={appliedCouponCode} onRemoveCoupon={() => dispatch({ type: 'REMOVE_COUPON' })} />
       </div>}
       {changingSize && <SizeSelector key={`${editingItem.productId}-${editingItem.size}`} product={findProduct(editingItem.productId)} initialSize={editingItem.size} confirmLabel="Save size" onClose={() => setEditingItem(null)} onConfirm={(newSize) => dispatch({ type: 'CHANGE_SIZE', productId: editingItem.productId, size: editingItem.size, newSize })} error={feedback?.success === false ? feedback.message : ''} />}
     </section>
